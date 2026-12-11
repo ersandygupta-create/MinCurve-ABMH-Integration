@@ -4,52 +4,70 @@ codeunit 50010 "E3 Post Consumption Line"
 
     trigger OnRun()
     begin
-        ConsumptionEntry.Copy(Rec);
-        ProcessLine(ConsumptionEntry);
-        Rec := ConsumptionEntry;
+        PostDocument(Rec);
+    end;
+
+    [CommitBehavior(CommitBehavior::Error)]
+    local procedure PostDocument(SourceEntry: Record "E3 HIS Consumption Entries")
+    var
+        DocumentEntry: Record "E3 HIS Consumption Entries";
+        IntegrationSetup: Record "E3 HIS Integartion Setup";
+        MissingIntegrationSetupErr: Label 'HIS Integration Setup is missing.';
+    begin
+        if not IntegrationSetup.Get() then
+            Error(MissingIntegrationSetupErr);
+        IntegrationSetup.TestField("Integration Enabled", true);
+        IntegrationSetup.TestField("Consumption Creation Enabled", true);
+
+        SetPendingDocumentFilter(DocumentEntry, SourceEntry);
+        if DocumentEntry.FindSet(true) then
+            repeat
+                ProcessLine(DocumentEntry);
+            until DocumentEntry.Next() = 0;
+    end;
+
+    internal procedure SetPendingDocumentFilter(var DocumentEntry: Record "E3 HIS Consumption Entries"; SourceEntry: Record "E3 HIS Consumption Entries")
+    begin
+        DocumentEntry.Reset();
+        DocumentEntry.SetRange("General Entries Created", false);
+        if SourceEntry."Document No." = '' then begin
+            DocumentEntry.SetRange("Entry No.", SourceEntry."Entry No.");
+            exit;
+        end;
+
+        DocumentEntry.SetRange("Document Type", SourceEntry."Document Type");
+        DocumentEntry.SetRange("Document No.", SourceEntry."Document No.");
     end;
 
     local procedure ProcessLine(var HISConsumptionEntry: Record "E3 HIS Consumption Entries")
     var
         GenJournalLine: Record "Gen. Journal Line";
-        HISGLAccountMapping: Record "E3 HIS Item Mapping";
         GenJnlPostLine: Codeunit "Gen. Jnl.-Post Line";
-        DocumentTypeLbl: Label 'Setup not found for Entry No. %1.';
-        EntryNo: Integer;
+        PostingDateErr: Label 'Entry %1: posting date %2 is outside the allowed consumption date setup (50009).';
+        NoLedgerEntryErr: Label 'No ledger entry was posted for consumption entry %1.';
     begin
-        GenJournalLine.INIT();
-        GenJournalLine.VALIDATE("Document Type", HISConsumptionEntry."Document Type");
-        GenJournalLine.VALIDATE("Document No.", HISConsumptionEntry."Document No.");
-        GenJournalLine.VALIDATE("Posting Date", HISConsumptionEntry."Posting Date");
+        HISConsumptionEntry.TestField("Document No.");
+        HISConsumptionEntry.TestField("Posting Date");
+        if ConsHISDocumentDateValidation(HISConsumptionEntry) then
+            Error(PostingDateErr, HISConsumptionEntry."Entry No.", HISConsumptionEntry."Posting Date");
 
-        HISGLAccountMapping.Reset();
-        HISGLAccountMapping.SetRange("Entry Type", HISGLAccountMapping."Entry Type"::Consumption);
-        HISGLAccountMapping.SetRange("Item Category Code", HISConsumptionEntry."Item Category Code");
-        if HISGLAccountMapping.FindFirst() then begin
-            if not ConsHISDocumentDateValidation(HISConsumptionEntry) then
-                GenJournalLine.VALIDATE("Account Type", GenJournalLine."Account Type"::"G/L Account");
-            GenJournalLine.VALIDATE("Account No.", HISGLAccountMapping."G/L Account No.");
-        end ELSE
-            Error(DocumentTypeLbl, HISConsumptionEntry."Entry No.");
-
-        GenJournalLine.VALIDATE(Amount, HISConsumptionEntry.Amount);
-        GenJournalLine.VALIDATE("Bal. Account Type", GenJournalLine."Bal. Account Type"::"G/L Account");
-
-        HISGLAccountMapping.Reset();
-        HISGLAccountMapping.SetRange("Entry Type", HISGLAccountMapping."Entry Type"::"Purchase Order");
-        HISGLAccountMapping.SetRange("Item Category Code", HISConsumptionEntry."Item Category Code");
-        if HISGLAccountMapping.FindFirst() then
-            GenJournalLine.VALIDATE("Bal. Account No.", HISGLAccountMapping."G/L Account No.")
-        ELSE
-            Error(DocumentTypeLbl, HISConsumptionEntry."HIS Document Type");
+        GenJournalLine.Init();
+        GenJournalLine.Validate("Document Type", HISConsumptionEntry."Document Type");
+        GenJournalLine.Validate("Document No.", HISConsumptionEntry."Document No.");
+        GenJournalLine.Validate("Posting Date", HISConsumptionEntry."Posting Date");
+        GenJournalLine.Validate("Account Type", GenJournalLine."Account Type"::"G/L Account");
+        GenJournalLine.Validate("Account No.", GetMappedAccount(HISConsumptionEntry, Enum::"E3 HIS Item Map. Entry Type"::Consumption));
+        GenJournalLine.Validate(Amount, HISConsumptionEntry.Amount);
+        GenJournalLine.Validate("Bal. Account Type", GenJournalLine."Bal. Account Type"::"G/L Account");
+        GenJournalLine.Validate("Bal. Account No.", GetMappedAccount(HISConsumptionEntry, Enum::"E3 HIS Item Map. Entry Type"::"Purchase Order"));
 
         if HISConsumptionEntry."Shortcut Dimension 1 Code" <> '' then begin
             GenJournalLine.VALIDATE("Location Code", HISConsumptionEntry."Shortcut Dimension 1 Code");
             GenJournalLine.VALIDATE("Shortcut Dimension 1 Code", HISConsumptionEntry."Shortcut Dimension 1 Code");
         end;
 
-        if HISConsumptionEntry."Shortcut Dimension 1 Code" <> '' then
-            GenJournalLine.VALIDATE("Shortcut Dimension 2 Code", GetMappedDimension(HISConsumptionEntry."Shortcut Dimension 2 Code"));
+        if HISConsumptionEntry."Shortcut Dimension 2 Code" <> '' then
+            GenJournalLine.Validate("Shortcut Dimension 2 Code", GetMappedDimension(HISConsumptionEntry."Shortcut Dimension 2 Code"));
 
         GenJournalLine.VALIDATE("External Document No.", HISConsumptionEntry."External Document No.");
         GenJournalLine."E3 Narration" := COPYSTR(HISConsumptionEntry."Line Narration", 1, 50);
@@ -63,22 +81,35 @@ codeunit 50010 "E3 Post Consumption Line"
         GenJournalLine."E3 Patient Name" := HISConsumptionEntry."Patient Name";
         GenJournalLine."E3 Transaction Type" := HISConsumptionEntry.TRANSACTION_TYPE;
         GenJournalLine."E3 Speciality" := HISConsumptionEntry.Speciality;
-        EntryNo := GenJnlPostLine.RunWithCheck(GenJournalLine);
+        if GenJnlPostLine.RunWithCheck(GenJournalLine) = 0 then
+            Error(NoLedgerEntryErr, HISConsumptionEntry."Entry No.");
 
-        if EntryNo <> 0 then begin
-            HISConsumptionEntry."Created By" := USERID;
-            HISConsumptionEntry."Created Date Time" := CURRENTDATETIME;
-            HISConsumptionEntry."General Entries Created" := TRUE;
-            HISConsumptionEntry.MODIFY();
-        end;
-        // UNTIL HISConsumptionEntry.NEXT() = 0;
+        HISConsumptionEntry."Created By" := UserId();
+        HISConsumptionEntry."Created Date Time" := CurrentDateTime();
+        HISConsumptionEntry."General Entries Created" := true;
+        HISConsumptionEntry."Error Description" := '';
+        HISConsumptionEntry.Modify();
+    end;
 
+    local procedure GetMappedAccount(HISConsumptionEntry: Record "E3 HIS Consumption Entries"; MappingType: Enum "E3 HIS Item Map. Entry Type"): Code[20]
+    var
+        ItemMapping: Record "E3 HIS Item Mapping";
+        MissingMappingErr: Label 'Entry %1: %2 G/L mapping is missing for item category %3.';
+    begin
+        ItemMapping.SetRange("Entry Type", MappingType);
+        ItemMapping.SetRange("Item Category Code", HISConsumptionEntry."Item Category Code");
+        if not ItemMapping.FindFirst() then
+            Error(MissingMappingErr, HISConsumptionEntry."Entry No.", MappingType, HISConsumptionEntry."Item Category Code");
+
+        ItemMapping.TestField("G/L Account No.");
+        exit(ItemMapping."G/L Account No.");
     end;
 
     local procedure GetMappedDimension(HISCCode: Code[20]): Code[20]
     var
         LGeneralLedgerSetup: Record "General Ledger Setup";
         DimensionMapping: Record "E3 HIS GL Accounts Mapping";
+        MissingDimensionMappingErr: Label 'Dimension mapping is missing for HIS code %1 and dimension %2.';
     begin
         if HISCCode = '' then
             exit('');
@@ -89,34 +120,20 @@ codeunit 50010 "E3 Post Consumption Line"
         DimensionMapping.SetRange(Type, DimensionMapping.Type::Dimension);
         DimensionMapping.SetRange("Dimension Code", LGeneralLedgerSetup."Global Dimension 2 Code");
         DimensionMapping.SetRange("HIS Code", HISCCode);
-        if DimensionMapping.FindFirst() then
-            exit(DimensionMapping."Department Code");
+        if not DimensionMapping.FindFirst() then
+            Error(MissingDimensionMappingErr, HISCCode, LGeneralLedgerSetup."Global Dimension 2 Code");
+
+        DimensionMapping.TestField("Department Code");
+        exit(DimensionMapping."Department Code");
     end;
 
-    procedure ConsHISDocumentDateValidation(HISConsumptionEntry1: Record "E3 HIS Consumption Entries"): Boolean
+    procedure ConsHISDocumentDateValidation(HISConsumptionEntry: Record "E3 HIS Consumption Entries"): Boolean
     var
         AllowPostingDate: Record "HIS Allow Posting Date";
-        DocDate: Date;
-
     begin
-        DocDate := HISConsumptionEntry1."Posting Date";
-
-        AllowPostingDate.Reset();
         AllowPostingDate.SetRange("Code Unit Name", '50009');
-
-        AllowPostingDate.SetFilter("From Date", '<=%1', DocDate);
-        AllowPostingDate.SetFilter("To Date", '>=%1', DocDate);
-
-        if not AllowPostingDate.FindFirst() then begin
-            message('Document Date %1 is not allowed. Allowed date range not defined for %2.', DocDate, '50009 Table Allow Integration Setup From date and To Date');
-            EXIT(TRUE);
-        end
-        else
-            EXIT(FALSE);
+        AllowPostingDate.SetFilter("From Date", '<=%1', HISConsumptionEntry."Posting Date");
+        AllowPostingDate.SetFilter("To Date", '>=%1', HISConsumptionEntry."Posting Date");
+        exit(AllowPostingDate.IsEmpty());
     end;
-
-
-    var
-        ConsumptionEntry: Record "E3 HIS Consumption Entries";
-
 }

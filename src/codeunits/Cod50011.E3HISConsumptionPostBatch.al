@@ -4,32 +4,52 @@ codeunit 50011 "E3 HIS Consumption Post Batch"
 
     trigger OnRun()
     begin
-        HISIntegrationSetup.Get();
-        HISIntegrationSetup.TESTFIELD("Integration Enabled", TRUE);
-        HISIntegrationSetup.TESTFIELD("Consumption Creation Enabled", TRUE);
-
-        IF NOT (HISIntegrationSetup."Integration Enabled") AND (HISIntegrationSetup."Consumption Creation Enabled") THEN
-            Error(IntegrationErr);
-
         ProcessData();
     end;
 
     local procedure ProcessData()
+    var
+        ConsumptionEntry: Record "E3 HIS Consumption Entries";
+        PreviousDocument: Record "E3 HIS Consumption Entries";
     begin
-        xConsumptionEntry.Reset();
-        xConsumptionEntry.SetRange("General Entries Created", false);
-        if xConsumptionEntry.FindSet() then
+        ConsumptionEntry.SetCurrentKey("Document Type", "Document No.");
+        ConsumptionEntry.SetRange("General Entries Created", false);
+        if ConsumptionEntry.FindSet() then
             repeat
-                ConsumptionEntry := xConsumptionEntry;
-                Clear(PostConsumptionLine);
-                if PostConsumptionLine.Run(ConsumptionEntry) then;
-            until xConsumptionEntry.Next() = 0;
+                if (ConsumptionEntry."Document No." = '') or
+                   (ConsumptionEntry."Document No." <> PreviousDocument."Document No.") or
+                   (ConsumptionEntry."Document Type" <> PreviousDocument."Document Type")
+                then begin
+                    PreviousDocument := ConsumptionEntry;
+                    PostDocument(ConsumptionEntry);
+                end;
+            until ConsumptionEntry.Next() = 0;
     end;
 
+    local procedure PostDocument(SourceEntry: Record "E3 HIS Consumption Entries")
     var
-        HISIntegrationSetup: Record "E3 HIS Integartion Setup";
-        xConsumptionEntry: Record "E3 HIS Consumption Entries";
-        ConsumptionEntry: Record "E3 HIS Consumption Entries";
-        PostConsumptionLine: Codeunit "E3 Post Consumption Line";
-        IntegrationErr: Label 'Integration not enabled for consuption creation.';
+        FailedEntry: Record "E3 HIS Consumption Entries";
+        PostConsumptionDocument: Codeunit "E3 Post Consumption Line";
+        PostingError: Text;
+        UnknownPostingErr: Label 'An unknown error occurred while posting the consumption document.';
+    begin
+        // A Boolean Codeunit.Run isolates posting for this document.
+        Commit();
+        ClearLastError();
+        if PostConsumptionDocument.Run(SourceEntry) then
+            exit;
+
+        PostingError := GetLastErrorText();
+        if PostingError = '' then
+            PostingError := UnknownPostingErr;
+
+        PostConsumptionDocument.SetPendingDocumentFilter(FailedEntry, SourceEntry);
+        if FailedEntry.FindSet(true) then
+            repeat
+                FailedEntry."Error Description" := CopyStr(PostingError, 1, MaxStrLen(FailedEntry."Error Description"));
+                FailedEntry.Modify();
+            until FailedEntry.Next() = 0;
+
+        Commit();
+    end;
 }
