@@ -18,7 +18,7 @@ table 50028 "E3 HIS Bill Collection"
             Caption = 'HIS Document Type';
             DataClassification = ToBeClassified;
         }
-        field(3; "Mode of Payment"; Text[20])
+        field(3; "Mode of Payment"; Text[30])
         {
             DataClassification = CustomerContent;
             Caption = 'Mode of Payment';
