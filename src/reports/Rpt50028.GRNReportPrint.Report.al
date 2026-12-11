@@ -1,7 +1,7 @@
 report 50028 "GRN Report Print"
 {
     DefaultLayout = RDLC;
-    RDLCLayout = './src/reports/Rpt50028.GRNReportPrint.rdlc';
+    RDLCLayout = './src/reports/Rpt50028.GRNReportPrint.rdl';
     Caption = 'Format - GRN';
 
     dataset
@@ -13,6 +13,15 @@ report 50028 "GRN Report Print"
                                 WHERE("No." = FILTER(<> ''));
             RequestFilterFields = "No.";
             column(CompanyLogo; CompanyInformation.Picture)
+            {
+            }
+            column(vendorinvoice; VendorInvoiceNo)
+            {
+            }
+            column(InvoiceReceiptDate; InvoiceReceiptDate)
+            {
+            }
+            column(remarks; Remarks)
             {
             }
             column(CompName; RecCompanyName)//CompName)
@@ -34,6 +43,9 @@ report 50028 "GRN Report Print"
             {
             }
             column(LocationAdd; LocationAdd)
+            {
+            }
+            column(locationAddress2; LocationAddress2)
             {
             }
             column(LocationGSTIN; LocationGSTIN)
@@ -171,6 +183,37 @@ report 50028 "GRN Report Print"
                     if userc.Get(SystemCreatedBy) then;
                     if userm.Get(SystemModifiedBy) then;
 
+                    purchaseHeaderRec.RESET;
+                    purchaseHeaderRec.SETRANGE("No.", "Purch. Rcpt. Header"."Order No.");
+                    if purchaseHeaderRec.FINDFIRST then begin
+                        InvoiceReceiptDate := purchaseHeaderRec."Invoice Received Date";
+                        VendorInvoiceNo := purchaseHeaderRec."Vendor Invoice No.";
+                    end;
+
+                    Clear(Remarks);
+                    Separator := ', '; // use ' ' for space or TypeHelper.LFSeparator() for newline
+
+                    PurchCommentLine.Reset();
+                    PurchCommentLine.SetRange("No.", "Purch. Rcpt. Header"."No.");
+                    if PurchCommentLine.FindSet() then
+                        repeat
+                            if PurchCommentLine.Comment <> '' then begin
+                                if Remarks <> '' then
+                                    NextPart := Separator + PurchCommentLine.Comment
+                                else
+                                    NextPart := PurchCommentLine.Comment;
+
+                                if StrLen(Remarks) + StrLen(NextPart) <= MaxStrLen(Remarks) then
+                                    Remarks += NextPart
+                                else begin
+                                    if StrLen(Remarks) < MaxStrLen(Remarks) then
+                                        Remarks += CopyStr(NextPart, 1, MaxStrLen(Remarks) - StrLen(Remarks));
+                                    break;
+                                end;
+                            end;
+                        until PurchCommentLine.Next() = 0;
+
+
                     if (PurchaseHeader."Posting Date" < CompanyInformation."Transaction Date") then
                         RecCompanyName := CompanyInformation."Old Comapany Name"
                     else
@@ -198,6 +241,7 @@ report 50028 "GRN Report Print"
                     IF Location.FINDFIRST THEN BEGIN
                         LocationName := Location.Name;
                         LocationAdd := Location.Address + ', ' + Location."Address 2" + ', ' + Location.City + ', ' + FORMAT(Location."Post Code");
+                        locationAddress2 := Location."Address 2";
                         LocationEmail := Location."E-Mail";
                         LocationPhoneNo := Location."Phone No.";
                         LocationGSTIN := Location."GST Registration No.";
@@ -254,6 +298,7 @@ report 50028 "GRN Report Print"
         GSTPer: Decimal;
         VendorEmail: Text;
         PurchaseHeader: Record 38;
+        PurchaseHeaderRec: REcord 38;
         AmttoVendr: Decimal;
         DimensionValue: Record 349;
         txtdescruption: Text;
@@ -266,7 +311,14 @@ report 50028 "GRN Report Print"
         LocationGSTIN: Code[15];
         LocationWebsite: Text[200];
         LocationAdd: Code[200];
+        LocationAddress2: Text[100];
         RecCompanyName: Code[100];
+        InvoiceReceiptDate: Date;
+        VendorInvoiceNo: Code[20];
+        Remarks: Text[1024];
+        PurchCommentLine: Record "Purch. Comment Line";
+        Separator: Text[2];
+        NextPart: Text;
 
 }
 
