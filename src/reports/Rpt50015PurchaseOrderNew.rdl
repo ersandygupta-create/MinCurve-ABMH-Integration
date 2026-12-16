@@ -3037,14 +3037,11 @@
                               <Color>Black</Color>
                               <Style>Solid</Style>
                             </LeftBorder>
-<<<<<<< HEAD
-=======
                             <RightBorder>
                               <Color>Black</Color>
                               <Style>Solid</Style>
                               <Width>1pt</Width>
                             </RightBorder>
->>>>>>> d5342af541cf115dab75945a61f838ac62188968
                             <PaddingLeft>2pt</PaddingLeft>
                             <PaddingRight>2pt</PaddingRight>
                             <PaddingTop>2pt</PaddingTop>
