@@ -253,6 +253,36 @@ page 50021 "E3 Posted HIS Rev. Stagging"
 
                 end;
             }
+            action("Update Bank Details")
+            {
+                ApplicationArea = All;
+                image = UpdateDescription;
+                Promoted = true;
+                PromotedCategory = Process;
+                PromotedIsBig = true;
+                Caption = 'Update Bank Details';
+                trigger OnAction()
+                var
+                    RevenueStaging: Record "E3 HIS Revenue Staging Table";
+                    vendLedgerEntry: Record "Vendor Ledger Entry";
+                begin
+                    RevenueStaging.Reset();
+                    RevenueStaging.SetRange("General Entries Created", true);
+                    RevenueStaging.SetRange("Mode of Payment", 'NEFT Refund');
+                    if RevenueStaging.FindSet() then
+                        repeat
+                            vendLedgerEntry.Reset();
+                            vendLedgerEntry.SetRange("Document No.", RevenueStaging."Document No.");
+                            vendLedgerEntry.SetRange("E3 Bank Account No.", '');
+                            if vendLedgerEntry.Find('-') then begin
+                                vendLedgerEntry."E3 Bank Account No." := RevenueStaging."E3 Bank Account No.";
+                                vendLedgerEntry."E3 Branch" := RevenueStaging."E3 Branch";
+                                vendLedgerEntry."E3 IFSC Code" := RevenueStaging."E3 IFSC Code";
+                                vendLedgerEntry.Modify();
+                            end;
+                        until RevenueStaging.Next() = 0;
+                end;
+            }
 
         }
     }

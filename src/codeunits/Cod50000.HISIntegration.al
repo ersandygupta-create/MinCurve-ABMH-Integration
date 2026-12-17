@@ -8,6 +8,7 @@ codeunit 50000 "E3 HIS Integration Mgmt."
     trigger OnRun()
     var
         HISIntegrationSetup: Record "E3 HIS Integartion Setup";
+        PurchRe: Record "Purch. Rcpt. Header";
     begin
         HISIntegrationSetup.Get();
         if HISIntegrationSetup."Job Qu. Purchase Enabled" then begin
@@ -646,6 +647,7 @@ codeunit 50000 "E3 HIS Integration Mgmt."
         HISRevenueStaging.RESET();
         HISRevenueStaging.SETFILTER(HISRevenueStaging."General Entries Created", '%1', FALSE);
         HISRevenueStaging.SETFILTER(HISRevenueStaging.Amount, '<>%1', 0);
+        // HISRevenueStaging.SetRange("Mode of Payment", 'NEFT Refund');
         //HISRevenueStaging.SetFilter("Error Description", '%1', '');
         //HISRevenueStaging.SETFILTER(HISRevenueStaging."Account No.", '<>%1', '');
         IF HISRevenueStaging.FINDSET() THEN

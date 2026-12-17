@@ -11,7 +11,7 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.1.30001.02</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-12-03T03:43:48.5147387Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-12-17T13:14:46.2958659Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
@@ -563,9 +563,9 @@
               </Paragraph>
             </Paragraphs>
             <Top>1.09028in</Top>
-            <Left>4.7986in</Left>
+            <Left>4.68749in</Left>
             <Height>0.16667in</Height>
-            <Width>1in</Width>
+            <Width>1.11111in</Width>
             <ZIndex>14</ZIndex>
             <Style>
               <Border>
@@ -604,9 +604,9 @@
               </Paragraph>
             </Paragraphs>
             <Top>1.25695in</Top>
-            <Left>4.7986in</Left>
+            <Left>4.68749in</Left>
             <Height>0.16667in</Height>
-            <Width>1in</Width>
+            <Width>1.11111in</Width>
             <ZIndex>15</ZIndex>
             <Style>
               <Border>
@@ -626,7 +626,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>PO No:</Value>
+                    <Value>PO NO:</Value>
                     <Style>
                       <FontFamily>Segoe UI</FontFamily>
                       <FontSize>8pt</FontSize>
@@ -637,9 +637,9 @@
               </Paragraph>
             </Paragraphs>
             <Top>1.43055in</Top>
-            <Left>4.7986in</Left>
+            <Left>4.68749in</Left>
             <Height>0.16667in</Height>
-            <Width>1in</Width>
+            <Width>1.11111in</Width>
             <ZIndex>16</ZIndex>
             <Style>
               <Border>
@@ -670,9 +670,9 @@
               </Paragraph>
             </Paragraphs>
             <Top>1.61111in</Top>
-            <Left>4.7986in</Left>
+            <Left>4.68749in</Left>
             <Height>0.15625in</Height>
-            <Width>1in</Width>
+            <Width>1.11111in</Width>
             <ZIndex>17</ZIndex>
             <Style>
               <Border>
@@ -702,10 +702,10 @@
                 <Style />
               </Paragraph>
             </Paragraphs>
-            <Top>1.76736in</Top>
-            <Left>4.7986in</Left>
+            <Top>2.09374in</Top>
+            <Left>0.02778in</Left>
             <Height>0.16667in</Height>
-            <Width>1in</Width>
+            <Width>1.08334in</Width>
             <ZIndex>18</ZIndex>
             <Style>
               <Border>
@@ -735,10 +735,10 @@
                 <Style />
               </Paragraph>
             </Paragraphs>
-            <Top>1.94096in</Top>
-            <Left>4.7986in</Left>
+            <Top>2.11735in</Top>
+            <Left>4.68749in</Left>
             <Height>0.15278in</Height>
-            <Width>1in</Width>
+            <Width>1.11111in</Width>
             <ZIndex>19</ZIndex>
             <Style>
               <Border>
@@ -910,10 +910,10 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>1.76736in</Top>
-            <Left>5.7986in</Left>
+            <Top>2.09374in</Top>
+            <Left>1.12501in</Left>
             <Height>0.16667in</Height>
-            <Width>1.98264in</Width>
+            <Width>3.29866in</Width>
             <ZIndex>24</ZIndex>
             <Style>
               <Border>
@@ -945,9 +945,9 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>1.93403in</Top>
+            <Top>2.11735in</Top>
             <Left>5.7986in</Left>
-            <Height>0.15971in</Height>
+            <Height>0.15278in</Height>
             <Width>1.98264in</Width>
             <ZIndex>25</ZIndex>
             <Style>
@@ -2662,18 +2662,13 @@
                           </Paragraphs>
                           <Style>
                             <Border>
-                              <Style>Solid</Style>
+                              <Style>None</Style>
                             </Border>
                             <TopBorder>
                               <Color>Black</Color>
                               <Style>Solid</Style>
                               <Width>1pt</Width>
                             </TopBorder>
-                            <BottomBorder>
-                              <Color>Black</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </BottomBorder>
                             <LeftBorder>
                               <Color>Black</Color>
                               <Style>Solid</Style>
@@ -2736,23 +2731,8 @@
                           </Paragraphs>
                           <Style>
                             <Border>
-                              <Style>Solid</Style>
+                              <Style>None</Style>
                             </Border>
-                            <TopBorder>
-                              <Color>Black</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </TopBorder>
-                            <BottomBorder>
-                              <Color>Black</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </BottomBorder>
-                            <LeftBorder>
-                              <Color>Black</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </LeftBorder>
                             <RightBorder>
                               <Color>Black</Color>
                               <Style>Solid</Style>
@@ -2787,7 +2767,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>Authorised Signature</Value>
+                                  <Value>Authorised Signature :</Value>
                                   <Style>
                                     <FontFamily>Segoe UI</FontFamily>
                                     <FontSize>8pt</FontSize>
@@ -2800,13 +2780,8 @@
                           </Paragraphs>
                           <Style>
                             <Border>
-                              <Style>Solid</Style>
+                              <Style>None</Style>
                             </Border>
-                            <TopBorder>
-                              <Color>Black</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </TopBorder>
                             <BottomBorder>
                               <Color>Black</Color>
                               <Style>Solid</Style>
@@ -2828,9 +2803,10 @@
                             <PaddingBottom>2pt</PaddingBottom>
                           </Style>
                         </Textbox>
-                        <ColSpan>2</ColSpan>
+                        <ColSpan>3</ColSpan>
                       </CellContents>
                     </TablixCell>
+                    <TablixCell />
                     <TablixCell />
                     <TablixCell>
                       <CellContents>
@@ -2855,13 +2831,8 @@
                           </Paragraphs>
                           <Style>
                             <Border>
-                              <Style>Solid</Style>
+                              <Style>None</Style>
                             </Border>
-                            <TopBorder>
-                              <Color>Black</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </TopBorder>
                             <BottomBorder>
                               <Color>Black</Color>
                               <Style>Solid</Style>
@@ -2883,10 +2854,9 @@
                             <PaddingBottom>2pt</PaddingBottom>
                           </Style>
                         </Textbox>
-                        <ColSpan>7</ColSpan>
+                        <ColSpan>6</ColSpan>
                       </CellContents>
                     </TablixCell>
-                    <TablixCell />
                     <TablixCell />
                     <TablixCell />
                     <TablixCell />
@@ -2974,7 +2944,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>Invoice Receive Date</Value>
+                    <Value>Vendor Invoice Date</Value>
                     <Style>
                       <FontFamily>Segoe UI</FontFamily>
                       <FontSize>8pt</FontSize>
@@ -2984,10 +2954,10 @@
                 <Style />
               </Paragraph>
             </Paragraphs>
-            <Top>2.09374in</Top>
-            <Left>0.02778in</Left>
+            <Top>1.94375in</Top>
+            <Left>4.68749in</Left>
             <Height>0.1736in</Height>
-            <Width>1.08334in</Width>
+            <Width>1.11111in</Width>
             <ZIndex>29</ZIndex>
             <Style>
               <Border>
@@ -3018,10 +2988,10 @@
                 <Style />
               </Paragraph>
             </Paragraphs>
-            <Top>2.09374in</Top>
-            <Left>1.11112in</Left>
+            <Top>1.94375in</Top>
+            <Left>5.7986in</Left>
             <Height>0.1736in</Height>
-            <Width>3.31255in</Width>
+            <Width>1.98264in</Width>
             <ZIndex>30</ZIndex>
             <Style>
               <Border>
@@ -3051,10 +3021,10 @@
                 <Style />
               </Paragraph>
             </Paragraphs>
-            <Top>2.09374in</Top>
-            <Left>4.7986in</Left>
-            <Height>0.1736in</Height>
-            <Width>1in</Width>
+            <Top>1.76736in</Top>
+            <Left>4.68749in</Left>
+            <Height>0.16667in</Height>
+            <Width>1.11111in</Width>
             <ZIndex>31</ZIndex>
             <Style>
               <Border>
@@ -3086,9 +3056,9 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>2.09374in</Top>
+            <Top>1.76736in</Top>
             <Left>5.7986in</Left>
-            <Height>0.15971in</Height>
+            <Height>0.16667in</Height>
             <Width>1.98264in</Width>
             <ZIndex>32</ZIndex>
             <Style>
